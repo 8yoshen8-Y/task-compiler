@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Codex 做一点就停？7 个根因与修复方法（2026 实测）</title>
+<meta name="description" content="Codex / Cursor / Claude Code 做一点就停、没有交付的 7 个根因与逐步修复方法。含任务规格模板、AGENTS.md 写法、失败信号诊断。免费工具可直接生成。">
+<link rel="canonical" href="https://task-compiler-ai.app.workbuddy.host/guide/?sharecode=DGJG6BXQQH">
+<style>
+:root{--ink:#18243c;--muted:#5a6a85;--line:#dfe5ef;--blue:#2455d6;--wash:#f5f8fd}*{box-sizing:border-box}body{margin:0;font:16px/1.8 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--ink)}.wrap{max-width:820px;margin:0 auto;padding:0 22px}h1{font-size:34px;line-height:1.35;letter-spacing:-1px;margin:30px 0 14px}h2{font-size:23px;margin:44px 0 12px;padding-top:10px;border-top:1px solid var(--line)}h3{font-size:18px;margin:24px 0 8px}p,li{color:#2b3650}a{color:var(--blue)}.meta{color:var(--muted);font-size:13px}.lead{font-size:18px;color:#33415c}.card{background:var(--wash);border:1px solid var(--line);border-radius:10px;padding:18px 22px;margin:18px 0}code,pre{font-family:Consolas,"Microsoft YaHei",monospace}pre{background:#17243b;color:#d8e4fb;padding:18px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.7}table{border-collapse:collapse;width:100%;font-size:14px;margin:16px 0}th,td{border:1px solid var(--line);padding:9px 11px;text-align:left}th{background:var(--wash)}.cta{display:inline-block;background:var(--blue);color:#fff;padding:12px 22px;border-radius:7px;text-decoration:none;font-weight:600}.tip{background:#eef6ff;border-left:4px solid var(--blue);padding:12px 18px;margin:16px 0}footer{border-top:1px solid var(--line);margin-top:50px;padding:24px 0;color:var(--muted);font-size:13px}@media(max-width:600px){h1{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="meta">AI 编程 Agent 实战指南 · 更新于 2026-12-01 · 阅读约 8 分钟</p>
+<h1>Codex 做一点就停、没有交付？7 个根因和逐步修复方法</h1>
+<p class="lead">很多人买了 Codex 会员，用它做任务时经常"做一点就停"，最后没有可交付成果。这不是模型不够聪明。本文按出现频率排列 7 个根因，每个都给出可立即执行的修复方法。</p>
+<div class="tip">想直接生成修复方案？用免费工具 <a href="../?sharecode=DGJG6BXQQH">任务编译器</a>：填 4 个字段即可产出可验收的任务规格与 AGENTS.md，无需注册。</div>
+
+<h2>根因 1：需求不可验证</h2>
+<p>"优化登录接口""改进错误处理"这类开放指令没有完成定义，Agent 无法判断何时算完成，常见结果是到处加 try-catch 后停下等你确认。公开数据显示"改进错误处理"这类指令成功率约 20%。</p>
+<p><strong>修复：</strong>把任务写成四要素——目标 Goal、上下文 Context、约束 Constraints、验收 Done-when。示例：</p>
+<pre>目标：给 /api/orders 增加管理员导出权限
+上下文：@src/routes/orders.ts @src/middleware/auth.ts
+约束：不引入新依赖；不改公共 auth 中间件
+验收：新增单测覆盖 admin / 非 admin 两例；npm test 全绿；给出 diff</pre>
+
+<h2>根因 2：上下文缺失（没有 AGENTS.md）</h2>
+<p>仓库没有 AGENTS.md，Agent 不知道启动、构建、测试命令，也不知道业务红线，只能"写完即停"。库越乱，表现越差。</p>
+<p><strong>修复：</strong>写一份短而准的 AGENTS.md，至少包含：项目概览、常用命令、工程约定、禁止事项、业务不变量、完成定义、失败处理。关键：业务不变量能防"能编译但语义错"。</p>
+<pre># AGENTS.md
+## 常用命令
+- 启动：npm run dev
+- 测试：npm test
+## 禁止事项
+- 不自动 commit / push
+- 不碰 migrations
+## 业务不变量
+- 订单金额不得为负
+- 退款只能由 admin 触发
+## 完成定义
+- [ ] 相关测试通过
+- [ ] 给出 diff 等待 review</pre>
+
+<h2>根因 3：任务太大，决策漂移</h2>
+<p>一句话让它写完整系统，产出只会是玩具级代码；跨 5 个文件以上的任务容易中途要求确认或忘记已做决策。</p>
+<p><strong>修复：</strong>人定架构，Agent 实现模块。超过 5 个文件先进入 Plan 模式，确认方案后再写码。每个任务一个独立线程。</p>
+
+<h2>根因 4：上下文压缩螺旋</h2>
+<p>长会话会触发历史压缩，缓存前缀失效导致全量重读，再次撑爆上下文。信号：前两条 prompt 就占满上下文、缓存复用率跌破 30%、突然"变笨"。</p>
+<p><strong>修复：</strong>一类任务一个线程；上下文低于 20% 就收尾；出现上述信号立即清空重开；每 1 小时把决策 dump 到 decisions.md。</p>
+
+<h2>根因 5：没有验收标准</h2>
+<p>缺 Done-when 是返工最多的一格。"能编译不等于业务正确"，Agent 自己写的测试通过不代表功能正确。</p>
+<p><strong>修复：</strong>每个任务附验证命令与预期结果；关键逻辑必须人工 review；把业务不变量写进 AGENTS.md。</p>
+
+<h2>根因 6：交互方式不对</h2>
+<table>
+<tr><th>错误做法</th><th>正确做法</th></tr>
+<tr><td>当 Copilot 内联补全用</td><td>异步 PR 驱动，回来只 review</td></tr>
+<tr><td>全自动放任</td><td>人在环，diff 逐文件批准</td></tr>
+<tr><td>中断后直接续聊</td><td>重开干净线程，缩短任务</td></tr>
+<tr><td>自动 commit</td><td>配 pre-commit hook，停下等审批</td></tr>
+</table>
+
+<h2>根因 7：额度与容量限制</h2>
+<p>付费账号也会遇到 "model at capacity" 或额度骤降。换模型通常无效，因为问题在服务端容量或计费口径。</p>
+<p><strong>修复：</strong>减少 MCP 工具加载；高频短任务留在订阅内，长任务走 API 按量；记录额度重置时间，把大任务攒到重置后。</p>
+
+<h2>失败信号速查</h2>
+<table>
+<tr><th>信号</th><th>立即行动</th></tr>
+<tr><td>结束无 PR、无报错</td><td>缩短到单文件，重开线程</td></tr>
+<tr><td>突然变笨、漏明显问题</td><td>清空重开；长任务用标准推理</td></tr>
+<tr><td>能编译但语义错</td><td>补业务不变量 + 人工 review</td></tr>
+<tr><td>10 行写成几百行</td><td>加"最小改动"，删除"优化"类词</td></tr>
+<tr><td>配置缩进死循环</td><td>中断，直接贴完整文件</td></tr>
+</table>
+
+<h2>什么任务适合交给 Codex</h2>
+<p><strong>适合：</strong>单元测试编写、Bug 修复、依赖升级、文档修复、测试覆盖率提升、单文件工具、CRUD、局部重构、代码审查。</p>
+<p><strong>不适合：</strong>从零搭完整系统、权限/支付/加密核心逻辑、模糊需求、需要内联随写随补的结对场景。</p>
+
+<div class="card">
+<strong>免费工具：任务编译器</strong><br>
+把上面所有规则固化成一键操作：四要素任务规格、AGENTS.md 生成、失败信号自检。<br><br>
+<a class="cta" href="../?sharecode=DGJG6BXQQH">打开免费工具</a>
+</div>
+
+<footer>独立工具，与 OpenAI 无关联。文中数据来自公开评测与开发者社区实测，具体表现因项目而异。</footer>
+</div>
+</body>
+</html>

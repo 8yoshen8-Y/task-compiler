@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="把模糊需求编译成可验收的任务规格。免费使用任务编译器、AGENTS.md 生成器与失败信号自检。"><title>任务编译器 · 从需求到交付</title><link rel="stylesheet" href="styles.css"><script src="app.js" defer></script></head>
+<body>
+<a class="skip" href="#tools">跳到工具</a>
+<header class="header wrap"><a class="brand" href="#"><span class="logo" aria-hidden="true">[✓]</span>任务编译器</a><nav aria-label="主导航"><a href="#tools">在线工具</a><a href="#pricing">工具包</a><span class="local"><i></i> 本地处理，隐私优先</span></nav></header>
+<main>
+<section class="hero wrap"><div><p class="eyebrow">为 Codex / Cursor / Claude Code 用户打造</p><h1>别再让 AI 做一点，<br>就停在半路。</h1><p class="intro">把“帮我做一个”变成清晰的任务规格。<br>补齐上下文、划定边界，让每次交付都有验收依据。</p><div class="actions"><a class="button primary" href="#tools">开始编译任务 <span aria-hidden="true">↗</span></a><a class="button secondary" href="#pricing">查看交付工具包</a></div><div class="stats"><div><strong>4</strong><span>要素，定义清楚任务</span></div><div><strong>60+</strong><span>模板，专业版规划</span></div><div><strong>0</strong><span>注册，打开即可使用</span></div></div></div><aside class="spec-demo" aria-label="任务规格示例"><div class="demo-top"><span>模糊需求 → 可验收规格</span><span class="tag">编译示例</span></div><p class="vague">“帮我加一个搜索功能”</p><div class="flow" aria-hidden="true">↓</div><div class="demo-body"><p><span class="line-no">01</span><b>目标</b> 按名称筛选当前列表</p><p><span class="line-no">02</span><b>上下文</b> 现有静态页面，无后端</p><p><span class="line-no">03</span><b>约束</b> 原生 JavaScript，不加依赖</p><p><span class="line-no">04</span><b>验收</b> 空搜索恢复全部结果</p><div class="demo-check">✓ 有边界　✓ 可验证　✓ 能交付</div></div></aside></section>
+<section class="workspace wrap" id="tools"><div class="section-heading"><div><p class="eyebrow">把任务说清楚，再交给 Agent</p><h2>你的交付工作台</h2></div><span class="hint">无需连接模型 · 输入不会上传</span></div>
+<div class="tabs" role="tablist" aria-label="在线工具"><button id="tab-compiler" role="tab" data-tab="compiler" aria-selected="true" aria-controls="panel-compiler">① 任务编译器</button><button id="tab-agents" role="tab" data-tab="agents" aria-selected="false" aria-controls="panel-agents" tabindex="-1">② AGENTS.md 生成器</button><button id="tab-diag" role="tab" data-tab="diag" aria-selected="false" aria-controls="panel-diag" tabindex="-1">③ 失败信号自检</button></div>
+<div id="panel-compiler" class="panel" role="tabpanel" aria-labelledby="tab-compiler"><div class="editor"><div class="editor-heading"><h3>定义你的任务</h3><button type="button" class="text-button" id="example">填入示例</button></div><p class="muted">四个要素写具体，Agent 才知道何时算完成。</p><form id="compiler-form"><label for="goal">任务目标 <span>要交付什么？</span></label><textarea id="goal" name="goal" required maxlength="12000" placeholder="例如：为产品列表增加按名称搜索功能"></textarea><label for="context">上下文 <span>相关文件、现状、已有实现</span></label><textarea id="context" name="context" required maxlength="12000" placeholder="例如：列表在 index.html，数据已在 app.js 中"></textarea><label for="constraints">约束 <span>每行一项</span></label><textarea id="constraints" name="constraints" required maxlength="12000" placeholder="不增加依赖&#10;只修改搜索相关代码"></textarea><label for="done">验收标准 <span>每行一个可验证结果</span></label><textarea id="done" name="done" required maxlength="12000" placeholder="输入关键词后只显示匹配项&#10;清空后恢复全部列表"></textarea><label for="risk">风险等级</label><select id="risk" name="risk"><option value="low">低 · 局部修改，可逆</option><option value="medium">中 · 跨模块或行为变化</option><option value="high">高 · 数据、权限或生产环境</option></select><button class="button primary submit" type="submit">编译规格 <span aria-hidden="true">→</span></button></form></div><div class="output"><div class="output-bar"><span>任务规格.md</span><div><button data-copy="compiler-out" disabled>复制</button><button data-download="compiler-out" disabled>下载 .md</button></div></div><pre id="compiler-out" tabindex="0" aria-label="生成的任务规格"># 等待编译
+
+在左侧描述你的任务，
+或点击「填入示例」快速体验。
+
+生成后，将完整规格交给 Agent。
+验收清单会成为交付的共同依据。</pre><p class="output-note" id="compiler-state" role="status">规格将在这里生成</p></div></div>
+<div id="panel-agents" class="panel" role="tabpanel" aria-labelledby="tab-agents" hidden><div class="editor"><h3>给项目一份协作约定</h3><p class="muted">生成后放在仓库根目录，并按真实项目核对。</p><form id="agents-form"><label for="project">项目类型</label><input id="project" name="project" required maxlength="200" placeholder="例如：静态开发者工具网站"><label for="language">主要语言</label><input id="language" name="language" required maxlength="200" placeholder="例如：HTML、CSS、JavaScript"><label for="commands">常用命令 <span>每行一条，填写真实命令</span></label><textarea id="commands" name="commands" required maxlength="12000" placeholder="python -m http.server 8000&#10;node --check app.js"></textarea><label for="forbidden">禁止事项 <span>每行一项</span></label><textarea id="forbidden" name="forbidden" required maxlength="12000" placeholder="不引入外部依赖&#10;不自动 commit 或 push"></textarea><label for="invariants">业务不变量 <span>必须始终成立的规则</span></label><textarea id="invariants" name="invariants" required maxlength="12000" placeholder="所有输入仅在浏览器内处理&#10;不得改变既有导出格式"></textarea><button class="button primary submit" type="submit">生成 AGENTS.md <span aria-hidden="true">→</span></button></form></div><div class="output"><div class="output-bar"><span>AGENTS.md</span><div><button data-copy="agents-out" disabled>复制</button><button data-download="agents-out" disabled>下载 .md</button></div></div><pre id="agents-out" tabindex="0" aria-label="生成的项目约定"># 等待生成
+
+项目事实 + 工程边界 + 完成定义
+= 一份可复用的协作约定
+
+请填写项目真实信息，
+生成器不会推测未提供的命令。</pre><p class="output-note" id="agents-state" role="status">项目约定将在这里生成</p></div></div>
+<div id="panel-diag" class="diagnostics" role="tabpanel" aria-labelledby="tab-diag" hidden><div><h3>这些情况，你遇到了几个？</h3><p class="muted">选择当前症状，查看可能原因与立即行动。自检不代表确定诊断。</p><div id="signals" class="signals"></div></div><div class="diagnosis"><div class="diagnosis-head"><h3>自检结果</h3><span id="hit-count" role="status">命中 0 / 8 项</span></div><div id="diag-results" aria-live="polite"><p class="empty">在左侧勾选失败信号。<br>先定位阻塞，再继续执行。</p></div></div></div>
+<div class="workspace-foot"><span>① 写清需求　② 生成规格　③ 交给 Agent　④ 按清单验收</span><span>内容仅保留在当前页面，刷新会清空</span></div></section>
+<section class="pricing wrap" id="pricing"><div class="section-heading"><div><p class="eyebrow">从一次交付，到一套工作方法</p><h2>工具免费用，方法按需选。</h2></div><p class="muted">先把手头的任务完成，再决定是否需要更多。</p></div><div class="price-grid"><article class="price-card"><div><span class="plan-label">免费版</span><h3>先完成这一个任务</h3><p class="price">¥0 <small>随时使用</small></p><p class="muted">适合正在尝试 AI 编程的你。</p><ul><li>任务规格编译与 Markdown 导出</li><li>AGENTS.md 项目约定生成</li><li>8 类失败信号自检</li><li>无需账号，浏览器内处理</li></ul></div><a class="button secondary" href="#tools">免费开始使用</a></article><article class="price-card pro"><div><span class="plan-label">专业版 · 一次买断</span><h3>把交付变成日常</h3><p class="price">免费 <small>开源分享</small></p><p class="muted">工具包核心内容开放下载，欢迎 Star。</p><ul><li>60+ 提示词模板</li><li>12 套 AGENTS.md</li><li>失败速查表</li><li>4 周 SOP</li><li>续费决策树</li><li>变现清单</li><li>持续更新</li></ul></div><button class="button primary" id="pro-download">下载工具包 <span aria-hidden="true">↓</span></button><p class="price-note">开源版本，可直接下载。</p></article></div></section>
+</main><footer class="wrap"><div><a class="brand" href="#"><span class="logo" aria-hidden="true">[✓]</span>任务编译器</a><p>让模糊需求有边界，让每次交付有依据。</p></div><p>独立工具，与 OpenAI 无关联。<br>生成内容需人工核对，不保证模型表现、交付或收益。</p></footer>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog class="pay-modal" id="pay-modal" aria-labelledby="pay-title">
+  <form method="dialog" class="pay-modal-inner">
+    <button class="pay-close" value="close" aria-label="关闭">×</button>
+    <h2 id="pay-title">获取专业版工具包</h2>
+    <p class="pay-sub">本页为开源免费版。专业版（60+ 提示词、12 套 AGENTS.md、完整 SOP）请访问项目主页获取。</p>
+    <p class="pay-hint">下方提供工具包核心内容，可直接下载体验。</p>
+    <button class="button primary pay-download" id="pay-download" type="button">下载工具包体验版</button>
+    <button class="pay-later" value="close" type="submit">稍后再说</button>
+  </form>
+</dialog>
+</body></html>
